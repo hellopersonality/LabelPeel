@@ -18,7 +18,7 @@ h1,h2,.grade,button{font-family:'Oswald','Arial Narrow',system-ui,sans-serif;fon
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 12px 0;padding:7px 12px;border-radius:6px;
  background:linear-gradient(#fbf3de,#e8d9b6);box-shadow:inset 0 1px 0 #fff,0 2px 0 #a98f62,0 8px 14px #0008;position:relative}
 header::before{content:'';position:absolute;top:-7px;left:34%;width:66px;height:15px;background:#e9dcaecc;rotate:-3deg;box-shadow:0 1px 2px #0004}
-h1{font-size:18px;line-height:1.15;white-space:nowrap}
+h1{font-size:17px;line-height:1.15;white-space:nowrap}
 header>div:first-child{min-width:0}
 #sub{font-size:12px;opacity:.75}
 button{position:relative;overflow:hidden;font-size:13px;color:var(--ink);border:0;border-radius:7px;padding:8px 11px;cursor:pointer;
@@ -115,7 +115,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 <canvas id="bench" aria-hidden="true"></canvas>
 <div id="app">
 <header><div><h1 id="name">Clean Peel</h1><div id="sub"></div></div>
-<div class="row"><button id="bItems">Items</button><button id="bAlbum">Album</button><button id="bHelp" aria-label="How to play">?</button></div></header>
+<div class="row"><button id="bItems">Jobs</button><button id="bAlbum">Album</button><button id="bHelp" aria-label="How to play">?</button></div></header>
 <div id="gauge"><div id="track"><div id="zone"></div><div id="danger"></div><div id="needle"></div></div>
 <div id="labels"><span>creeping</span><span>smooth</span><span>rip!</span></div>
 <div id="bank"><div id="bankFill"></div><div id="bankRun"></div><div id="bankText"></div></div>
@@ -287,7 +287,7 @@ const juiceDom = {
 </script>
 <script>
 // Stamped by `node bump-version.js` (which also writes version.json). Do not edit by hand.
-const VERSION = '20261212171407';
+const VERSION = '20261212173729';
 const K=2,VIEW=.9;
 const W=400,H=520,TAU=Math.PI*2;
 const $=id=>document.getElementById(id);
@@ -419,6 +419,9 @@ function drawBody(g,it){
   seed=7+it.id.length*91;
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,bodyC.width,bodyC.height);g.setTransform(K,0,0,K,PAD*K,PAD*K);
   if(it.body==='car'){drawWindow(g);return}
+  if(it.body==='seal'){drawParcel(g);return}
+  if(it.body==='mirror'){drawMirror(g);return}
+  if(it.body==='dresser'){drawDresser(g);return}
   const fin=picked('glass'),glass=fin.col||GLASS[it.id],card=fin.col||CARD[it.id];
   if(it.body==='jar'){
     const neck=rr(105,90,190,30,6),body=rr(65,108,270,382,[34,34,46,46]);
@@ -480,6 +483,7 @@ function drawBench(){
   benchC.width=w*dpr;benchC.height=h*dpr;g.setTransform(dpr,0,0,dpr,0,0);seed=99;
   const st=$('stage').getBoundingClientRect(),foot=document.querySelector('footer').getBoundingClientRect();
   if(L&&L.bonus){drawStreet(g,w,h,dpr,st);return}
+  if(J&&(J.scene==='mirror'||J.scene==='dresser')){drawRoom(g,w,h,dpr,J.scene,foot.top);return}
   const env=picked('bench');
   /* planks */
   g.fillStyle=env.planks[0];g.fillRect(0,0,w,h);
@@ -536,7 +540,7 @@ const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const jw=new JuiceWorld();cfg.offset=5;cfg.cycle=false;
 /* sticker colours per container: [dark outline, light fill, container colour] */
 const TONES={jam:['#6e0a29','#ffd9e3','#c9184a'],soda:['#0f5c34','#dcffe9','#2fbf71'],book:['#17287a','#dfe6ff','#4361ee'],honey:['#7a4300','#fff0b8','#ffb000'],
- cereal:['#8a3d00','#ffe8c2','#ff9f1c'],candle:['#44545c','#fff3b0','#cfd8dc'],choc:['#3f1c10','#ffe3d3','#8a4b32'],batt:['#32198f','#e8e0ff','#7b5cff'],car:['#10205c','#fff6c2','#ff4d2e']};
+ cereal:['#8a3d00','#ffe8c2','#ff9f1c'],candle:['#44545c','#fff3b0','#cfd8dc'],choc:['#3f1c10','#ffe3d3','#8a4b32'],batt:['#32198f','#e8e0ff','#7b5cff'],seal:['#4a0d52','#ffe3f6','#b0178a'],mirror:['#7a1030','#ffe4ea','#ff5c7a'],dresser:['#2f4a12','#f1ffd0','#9fd13a'],car:['#10205c','#fff6c2','#ff4d2e']};
 let tones=TONES.jam;
 function setTones(id){tones=TONES[id];
   /* with cycling off the juice library reads: 3 = outline, 5 = fill, 0 and 2 = shadow layers */
@@ -561,37 +565,124 @@ const cv=$('c'),ctx=cv.getContext('2d');
 
 const layer=()=>{const c=document.createElement('canvas');c.width=W*K;c.height=H*K;const g=c.getContext('2d');g.scale(K,K);return[c,g]};
 const [artC,artG]=layer(),[stuckC,stuckG]=layer(),[resC,resG]=layer();
-let L,levelId=0;
-function start(i){
-  const it=ITEMS[i],v=Math.random()*3|0,shiny=Math.random()<.08;
-  const path=it.make(),cx=200,cy=it.cy;
-  artG.clearRect(0,0,W,H);artG.save();artG.translate(cx,cy);drawArt(artG,it,v,shiny,save.use.label);artG.restore();
-  resG.clearRect(0,0,W,H);
-  const full=new Path2D();full.addPath(path,new DOMMatrix([1,0,0,1,cx,cy]));
+let L,J=null,levelId=0;
+const [restC,restG]=layer();
+
+/* ---------- jobs: bottles and boxes with other places to peel mixed in ---------- */
+const JOBS=[0,'seal',1,'mirror',2,'dresser',3,4,5,6,7];
+const jobId=j=>typeof JOBS[j]==='number'?ITEMS[JOBS[j]].id:JOBS[j];
+const done=j=>jobId(j) in save.done;
+const jobName=j=>typeof JOBS[j]==='number'?ITEMS[JOBS[j]].name:SCENES[JOBS[j]].name;
+const HINTS={jam:'Back to the pantry.',seal:'Something arrived, taped shut.',soda:'Something fizzy.',mirror:'Someone left a note for your reflection.',book:'A bargain with a stubborn price.',
+ dresser:'The attic has been hiding something.',honey:'Careful, this one is sweet.',cereal:'Breakfast with a prize inside.',candle:'It smells like cedar.',choc:'A gift from an admirer.',batt:'Batteries not included.'};
+
+/* centred text that shrinks to fit */
+function words(g,t,x,y,size,max,col,font="'Anton',Impact,sans-serif"){g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.font=`${size}px ${font}`;const w=g.measureText(t).width;if(w>max)g.font=`${size*max/w}px ${font}`;g.fillText(t,x,y)}
+/* a die-cut sticker: fill, white rim, then whatever is printed on it */
+function cut(g,path,bg,print,rim='#fffdf4'){g.save();g.clip(path);g.fillStyle=bg;g.fillRect(-170,-170,340,340);print(g);g.strokeStyle=rim;g.lineWidth=10;g.stroke(path);g.restore()}
+
+const TORN=[[-74,-52],[-20,-60],[12,-48],[70,-58],[62,-18],[76,8],[58,22],[68,58],[10,50],[-18,60],[-70,48],[-60,14],[-76,-12]];
+const TRI=[[0,-84],[92,70],[-92,70]];
+const SCENES={
+ seal:{name:'Sealed parcel',twist:'Over the edge',tip:'Ease off where it bends over the edge.',stickers:[
+  {id:'seal',title:'Parcel seal',cx:200,cy:280,limit:72,crease:300,box:300,worth:200,spots:0,make:()=>rrect(118,280,12),
+   paint:g=>cut(g,rrect(118,280,12),'#8d1a78',g=>{
+     g.fillStyle='#00000033';g.fillRect(-60,20,120,130);g.fillStyle='#ffffff55';g.fillRect(-60,17,120,3);
+     g.strokeStyle='#e8c46a';g.lineWidth=2;g.stroke(rrect(94,256,6));
+     g.save();g.rotate(Math.PI/2);words(g,'SEALED WITH CARE',0,-6,34,226,'#fff3fb');words(g,'· PARCEL No. 0427 ·',0,28,12,200,'#f0c9e6',"'Oswald',sans-serif");g.restore()})}]},
+ mirror:{name:'The mirror',twist:'Slick glass',tip:'Slick glass. Hold a steady pace.',stickers:[
+  {id:'mirror',title:'Mirror sticker',cx:200,cy:270,limit:68,lo:.4,glass:true,box:250,worth:220,spots:0,make:()=>rrect(236,148,34),
+   paint:g=>cut(g,rrect(236,148,34),'#ffd4de',g=>{
+     g.fillStyle='#ff5c7a';g.fillRect(-120,26,240,60);
+     words(g,'OBJECTS IN MIRROR',0,-40,30,196,'#7a1030');words(g,'ARE DOING GREAT',0,-3,30,196,'#7a1030');words(g,'★  REMINDER  ★',0,48,19,180,'#fff6f0')})}]},
+ dresser:{name:'Old dresser',twist:'Top stickers first',tip:'Peel the top stickers first.',stickers:[
+  {id:'weird',title:'Stay Weird',cx:112,cy:178,limit:70,worth:60,spots:0,make:()=>{const p=new Path2D();p.arc(0,0,60,0,TAU);return p},
+   paint:g=>{const p=new Path2D();p.arc(0,0,60,0,TAU);cut(g,p,'#b5e32c',g=>{words(g,'STAY WEIRD',0,-34,20,90,'#16210a');words(g,'SINCE 1998',0,40,12,80,'#16210a');
+     g.strokeStyle='#16210a';g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(0,2,22,0,TAU);g.stroke();g.beginPath();g.arc(0,5,11,.2,Math.PI-.2);g.stroke();g.fillRect(-9,-9,5,8);g.fillRect(5,-9,5,8)})}},
+  {id:'socks',title:'Missing socks',cx:272,cy:192,limit:56,worth:80,spots:1,pts:TORN,make:()=>poly(TORN),
+   paint:g=>cut(g,poly(TORN),'#e3b93f',g=>{words(g,'WHERE DO',0,-27,32,116,'#1b140a');words(g,'THE SOCKS',0,6,34,120,'#1b140a');words(g,'GO?',0,37,32,90,'#1b140a')},'#f7ecc4')},
+  {id:'price',title:'Yard sale price',cx:318,cy:248,limit:64,worth:40,spots:0,make:()=>{const p=new Path2D();p.arc(0,0,34,0,TAU);return p},
+   paint:g=>{const p=new Path2D();p.arc(0,0,34,0,TAU);cut(g,p,'#e2432f',g=>{words(g,'25¢',0,2,30,52,'#fff6e8')})}},
+  {id:'cat',title:'Napping cat',cx:136,cy:346,limit:64,worth:100,spots:1,pts:TRI,make:()=>poly(TRI),
+   paint:g=>cut(g,poly(TRI),'#f6f3ea',g=>{g.strokeStyle='#c8261f';g.lineWidth=30;g.stroke(poly(TRI));
+     g.fillStyle='#1c1c1c';g.beginPath();g.ellipse(4,28,36,19,0,0,TAU);g.arc(-30,20,17,0,TAU);g.fill();g.fill(poly([[-45,12],[-43,-6],[-31,5]]));g.fill(poly([[-28,4],[-16,-6],[-15,13]]));
+     words(g,'z z',20,-8,22,50,'#1c1c1c');words(g,'NAPPING CAT',0,56,14,110,'#1c1c1c')})},
+  {id:'ticket',title:'Moth Ball ticket',cx:220,cy:398,limit:56,worth:80,spots:0,make:()=>rrect(170,82,8),
+   paint:g=>cut(g,rrect(170,82,8),'#f3e6cb',g=>{g.strokeStyle='#b3261e';g.lineWidth=2;g.stroke(rrect(148,62,3));words(g,'THE MOTH BALL',-10,-10,24,110,'#b3261e');words(g,'ADMIT ONE · SATURDAY',-10,17,11,110,'#3a2a18',"'Oswald',sans-serif");
+     g.fillStyle='#b3261e';g.fillRect(50,-31,24,62);g.save();g.translate(62,0);g.rotate(Math.PI/2);words(g,'No.118',0,0,12,54,'#f3e6cb');g.restore()},'#fff8e8')}]}
+};
+
+/* ---------- one sticker, ready to peel ---------- */
+function makeSticker(o){
+  const {cx,cy}=o,full=new Path2D();full.addPath(o.make(),new DOMMatrix([1,0,0,1,cx,cy]));
   const t=document.createElement('canvas').getContext('2d'),cells=[];
   for(let y=cy-150;y<cy+150;y+=4)for(let x=cx-150;x<cx+150;x+=4)if(t.isPointInPath(full,x,y))cells.push({x,y,done:false,torn:false,res:0});
   /* stress points: notches and sharp tips */
   const stress=[];
-  if(it.pts){const P=it.pts,n=P.length;let area=0;P.forEach((a,k)=>{const b=P[(k+1)%n];area+=a[0]*b[1]-b[0]*a[1]});
+  if(o.pts){const P=o.pts,n=P.length;let area=0;P.forEach((a,k)=>{const b=P[(k+1)%n];area+=a[0]*b[1]-b[0]*a[1]});
     P.forEach((b,k)=>{const a=P[(k+n-1)%n],c=P[(k+1)%n];const cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
       const u=[a[0]-b[0],a[1]-b[1]],w=[c[0]-b[0],c[1]-b[1]],ang=Math.acos((u[0]*w[0]+u[1]*w[1])/Math.hypot(...u)/Math.hypot(...w));
       if(cr*area<0||ang<1.25)stress.push({x:cx+b[0],y:cy+b[1]})})}
-  if(it.id==='choc')stress.push({x:cx,y:cy-35},{x:cx,y:cy+118});
   /* gummy glue spots */
-  const spots=[];for(let k=0;k<Math.min(3,it.diff-1);k++){const c=cells[Math.random()*cells.length|0];spots.push({x:c.x,y:c.y,r:22+Math.random()*10})}
+  const spots=[];for(let k=0;k<(o.spots||0);k++){const c=cells[Math.random()*cells.length|0];spots.push({x:c.x,y:c.y,r:22+Math.random()*10})}
   const keys=new Set(cells.map(c=>c.x+','+c.y));
   const edge=cells.filter(c=>[[4,0],[-4,0],[0,4],[0,-4]].some(([a,b])=>!keys.has((c.x+a)+','+(c.y+b))));
-  L={edge,i,it,v,shiny,path:full,id:++levelId,cx,cy,cells,stress,spots,peels:[],cur:null,ratio:0,show:0,strain:0,tear:null,tears:[],state:'peel',fly:0,limit:it.limit,style:save.use.label,pts:0,flash:0,worth:50+50*it.diff};
-  L.glow=corner(L);B=null;$('gauge').classList.remove('bonus');drawBench();
-  wave($('name'),it.name);
-  setTones(it.id);drawBody(bodyC.getContext('2d'),it);L.cheer=0;L.combo=0;L.gum=new Set();bits=[];jw.pops=[];drop.x=-560;drop.v=0;sq.x=0;sq.v=0;$('sub').textContent=`${it.shape} · ${'★'.repeat(it.diff)} · bonus in ${BONUS_EVERY-save.peels%BONUS_EVERY}`;
+  const st={...o,path:full,cells,stress,spots,edge,keys,over:[],off:false,peels:[],cur:null,ratio:0,show:0,strain:0,tear:null,tears:[],state:'peel',fly:0,flash:0,cheer:0,combo:0,gum:new Set()};
+  st.glow=corner(st);return st;
+}
+/* stickers later in the list lie on top of earlier ones */
+const blocked=st=>st.over.some(k=>!J.stickers[k].off);
+function pick(st){
+  L=st;L.id=++levelId;texKey='';
+  artG.clearRect(0,0,W,H);artG.save();artG.translate(L.cx,L.cy);L.paint(artG);artG.restore();
+  restG.clearRect(0,0,W,H);
+  for(const q of J.stickers)if(q!==L&&!q.off){restG.save();restG.shadowColor='rgba(0,0,0,.3)';restG.shadowBlur=5;restG.shadowOffsetY=3;restG.translate(q.cx,q.cy);restG.fillStyle='#fff';restG.fill(q.make());restG.shadowColor='transparent';q.paint(restG);restG.restore()}
+}
+function itemSticker(it){
+  const v=Math.random()*3|0,shiny=Math.random()<.08,[brand,title]=it.d[v];
+  const st=makeSticker({id:it.id,title:`${brand} · ${title}${shiny?' ✦ shiny':''}`,cx:200,cy:it.cy,make:it.make,pts:it.pts,limit:it.limit,worth:50+50*it.diff,spots:Math.min(3,it.diff-1),v,shiny,style:save.use.label,it});
+  if(it.id==='choc')st.stress.push({x:200,y:it.cy-35},{x:200,y:it.cy+118});
+  st.paint=g=>drawArt(g,it,v,shiny,st.style);return st;
+}
+function start(n){
+  const key=JOBS[n],sc=typeof key==='string'?SCENES[key]:null,it=sc?{id:key,body:key}:ITEMS[key];
+  const stickers=sc?sc.stickers.map(o=>Object.assign(makeSticker({box:195,...o}),{it,shiny:false,speed:sc.stickers.length>1?2.6:1})):[itemSticker(it)];
+  stickers.forEach((a,i)=>stickers.forEach((b,k)=>{if(k>i&&b.cells.some(c=>a.keys.has(c.x+','+c.y)))a.over.push(k)}));
+  J={n,id:it.id,it,scene:sc?key:null,sc,stickers,pts:0,tot:0,torn:0,res:0,tears:0,worst:0,opened:0};
+  B=null;$('gauge').classList.remove('bonus');resG.clearRect(0,0,W,H);
+  setTones(it.id);pick([...stickers].reverse().find(q=>!blocked(q)));
+  drawBench();drawBody(bodyC.getContext('2d'),it);
+  wave($('name'),sc?sc.name:it.name);bits=[];jw.pops=[];drop.x=-560;drop.v=0;sq.x=0;sq.v=0;down=null;subline();
+  $('msg').textContent=sc?sc.tip:'';
+}
+function subline(){
+  const n=J.stickers.filter(q=>!q.off).length,bonus=`bonus in ${BONUS_EVERY-save.peels%BONUS_EVERY}`;
+  $('sub').textContent=J.sc?`${J.stickers.length>1?n+' stickers left':J.sc.twist} · ${bonus}`:`${J.it.shape} · ${'★'.repeat(J.it.diff)} · ${bonus}`;
+}
+/* a sticker is off: tally it, leave any scraps behind */
+function peeledOff(){
+  const n=L.cells.length,torn=L.cells.filter(c=>c.torn).length,res=L.cells.reduce((a,c)=>a+c.res,0);
+  J.tot+=n;J.torn+=torn;J.res+=res;J.tears+=L.tears.length;L.off=true;
+  L.keep=1-torn/n>=.85&&L.tears.length<=2&&res/n<=.35;
+  L.holes=L.tears.map(t=>tearPoly(t).map(p=>[Math.round(p[0]-L.cx),Math.round(p[1]-L.cy)]));
+  scraps(resG,()=>resG.drawImage(artC,0,0,W,H));
+  subline();
+}
+/* what happens after a sticker has flown away */
+function after(){
+  const left=[...J.stickers].reverse().find(q=>!q.off&&!blocked(q));
   $('msg').textContent='';
+  if(left){pick(left);return}
+  if(J.scene==='seal'){openBox();return}
+  /* a moment to read what was hiding under it */
+  if(J.scene==='mirror'){J.opened=.6;L.state='open';return}
+  L.state='end';finish();
 }
 
 /* the bottom-right-most bit of the edge glows: start here */
 const corner=l=>l.edge.reduce((a,c)=>c.x+c.y>a.x+a.y?c:a,l.edge[0]);
 /* everything that leads to a new label goes through here, so a waiting bonus round is never skipped */
-const go=i=>save.bonusDue?startBonus(i):start(i);
+const go=n=>save.bonusDue?startBonus(n):start(n);
 
 /* ---------- input ---------- */
 let down=null;
@@ -616,6 +707,14 @@ function grab(x,y){
 }
 cv.addEventListener('pointerdown',e=>{audio();if(L&&L.state==='fly'&&L.fly>1)L.fly=Math.max(L.fly,EXIT);if(down)return;cv.setPointerCapture(e.pointerId);down={...world(e),id:e.pointerId,ax:0,ay:0};
   if(!L||L.state!=='peel')return;
+  if(!L.bonus&&J.stickers.length>1&&!L.peels.length){
+    /* choose which sticker: the one under the finger */
+    const hit=[...J.stickers].reverse().filter(q=>!q.off&&q.cells.some(c=>Math.hypot(c.x-down.x,c.y-down.y)<26));
+    const top=hit.find(q=>!blocked(q));
+    if(!top){if(hit.length){$('msg').textContent='Something is stuck on top of that one';blip(-8)}down=null;return}
+    if(top!==L)pick(top);
+    $('msg').textContent='';
+  }
   const g=grab(down.x,down.y);L.tear=null;L.strain=0;L.creep=0;
   if(g.peel){if(g.peel!==L.cur)L.ratio=0;L.cur=g.peel}else down.fresh=g.fresh;
 });
@@ -624,13 +723,14 @@ const up=e=>{if(down&&e.pointerId===down.id)down=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 const SMOOTH=.18;
-function score(n){L.pts=Math.max(0,L.pts+n);L.flash+=n}
+function score(n){J.pts=Math.max(0,J.pts+n);L.flash+=n}
 function step(dt){
   crackle=0;
   $('track').classList.remove('earning');
   if(!L)return;
   if(L.bonus)bonusTick(dt);
-  if(L.state==='fly'){L.fly+=dt;if(L.fly>SHOW_END){$('msg').textContent='';L.state='end';finish()}return}
+  if(L.state==='fly'){L.fly+=dt*(L.speed||1);if(L.fly>SHOW_END)after();return}
+  if(L.state==='open'){J.opened+=dt;if(J.opened>2.4){L.state='end';finish()}return}
   if(L.state!=='peel')return;
   let moved=0;
   if(down){
@@ -662,11 +762,13 @@ function step(dt){
   if(n){
     if(L.stress.some(p=>Math.abs(p.x*n.x+p.y*n.y-P.s)<11&&p.x*n.x+p.y*n.y>=P.s-6)){lim*=.65;hint='Corner coming up. Ease off.'}
     if(L.spots.some(p=>Math.abs(p.x*n.x+p.y*n.y-P.s)<p.r*.7)){lim*=.7;hint='Gummy patch. Gentle.'}
+    if(L.crease&&Math.abs(n.y)>.5&&Math.abs((P.s-L.cx*n.x)/n.y-L.crease)<20){lim*=.65;hint='Over the edge. Ease off.'}
   }
   const inst=moved/Math.max(dt,.001)/lim;
   L.ratio+=(inst-L.ratio)*Math.min(1,dt*12);
   const r=L.ratio;
-  L.creep=r>=SMOOTH||!down?0:(L.creep||0)+(moved>0?dt:0);
+  const lo=L.lo||SMOOTH;
+  L.creep=r>=lo||!down?0:(L.creep||0)+(moved>0?dt:0);
   L.show+=(r-L.show)*Math.min(1,dt*20);
   if(n){
     const adv=Math.min(moved,L.bonus?30:9);P.s+=adv;
@@ -679,18 +781,18 @@ function step(dt){
       }
     }
     /* points: paper lifted smoothly earns, paper yanked costs, creeping is worth nothing */
-    const each=L.worth/L.cells.length;
+    const each=(L.worth||0)/L.cells.length;
     for(const c of L.cells){
       if(c.done||c.x*n.x+c.y*n.y>=P.s)continue;
       c.done=true;
       if(c.torn||L.bonus)continue;
-      if(r>1)score(-each);else if(r>=SMOOTH){score(each);$('track').classList.add('earning')}
-      let res=r>1?Math.min(1,(r-1)*1.3):L.creep>.4?.45:0;
+      if(r>1)score(-each);else if(r>=lo){score(each);$('track').classList.add('earning')}
+      let res=r>1?Math.min(1,(r-1)*1.3):L.creep>.4&&!L.glass?.45:0;
       if(r>.7&&L.spots.some(p=>Math.hypot(c.x-p.x,c.y-p.y)<p.r))res=Math.max(res,.6);
       c.res=res;
       if(res>.1){resG.fillStyle=Math.random()<.5?'rgba(255,240,190,.62)':'rgba(120,95,50,.36)';resG.beginPath();resG.ellipse(c.x+Math.random()*4-2,c.y+Math.random()*4-2,1.2+res*2.6,.8+res*1.8,Math.atan2(n.y,n.x),0,TAU);resG.fill()}
     }
-    if(moved>0&&r>=SMOOTH&&r<=1&&!L.bonus)$('track').classList.add('earning');
+    if(moved>0&&r>=lo&&r<=1&&!L.bonus)$('track').classList.add('earning');
     if(Math.abs(L.flash)>=25){const v=Math.round(L.flash);say((v>0?'+':'')+v,L.cx+(Math.random()*120-60),L.cy-105,24);L.flash=0}
     const left=L.cells.filter(c=>!c.done).length,prog=1-left/L.cells.length;
     if(L.bonus){if(prog>=.9)stickerOff()}
@@ -701,7 +803,7 @@ function step(dt){
       L.spots.forEach((p,k)=>{if(!L.gum.has(k)&&Math.abs(p.x*n.x+p.y*n.y-P.s)<p.r*.7){L.gum.add(k);say('GUMMY!',p.x,p.y-30,26);sq.v+=.4}});
       if(hint&&!L.tear)$('msg').textContent=hint;
       else if(!L.tear&&moved>0)$('msg').textContent=r>1?'Too fast! Losing points':L.creep>.4?'Too slow. No points':'';
-      if(!left){L.state='fly';L.fly=0;$('msg').textContent='';buzz(40);
+      if(!left){peeledOff();L.state='fly';L.fly=0;$('msg').textContent='';buzz(40);
         const clean=!L.tears.length&&!L.cells.some(c=>c.res>.15);
         say(clean?'PERFECT!':L.tears.length?'IT\'S OFF':'NICE!',200,62,clean?52:44,{kick:8,life:2.2,layers:clean?3:1});startReveal();confetti(L.cx,L.cy,clean?60:24);jw.shake(clean?.45:.25);sq.v+=2;[0,4,7].forEach((q,i)=>setTimeout(()=>blip(q+5),i*90))}
     }
@@ -818,12 +920,12 @@ const heroC=document.createElement('canvas');heroC.width=heroC.height=900;
 const ease=q=>q<0?0:q>1?1:q*q*(3-2*q);
 function startReveal(){
   const xs=L.cells.map(c=>c.x),ys=L.cells.map(c=>c.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const S=Math.min(310/(x1-x0),300/(y1-y0),1.7);
+  const S=Math.min(310/(x1-x0),300/(y1-y0),1.7);heroC.sheen=null;
   L.hero={S,x:200-((x0+x1)/2-L.cx)*S,y:265-((y0+y1)/2-L.cy)*S};
   /* redrawn from the vector art so it stays sharp when enlarged */
   const g=heroC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,900,900);g.setTransform(3,0,0,3,450,450);
-  drawArt(g,L.it,L.v,L.shiny,L.style);g.globalCompositeOperation='destination-out';for(const t of L.tears)g.fill(poly(tearPoly(t).map(p=>[p[0]-L.cx,p[1]-L.cy])));
-  const [brand,title]=L.it.d[L.v];$('msg').textContent=`${brand} · ${title}${L.shiny?' ✦ shiny':''}`;
+  L.paint(g);g.globalCompositeOperation='destination-out';for(const t of L.tears)g.fill(poly(tearPoly(t).map(p=>[p[0]-L.cx,p[1]-L.cy])));
+  $('msg').textContent=L.title;
 }
 function drawReveal(dpr){
   const t=L.fly,h=L.hero,u=ease(t/.75),out=ease((t-EXIT)/(SHOW_END-EXIT)),glow=ease((t-.45)/.5)*(1-out);
@@ -861,15 +963,18 @@ function draw(now){
     ctx.globalAlpha=1-up*.8;ctx.translate(200,290-up*120);ctx.scale(k2,k2);ctx.translate(-200,-290)}
   ctx.drawImage(bodyC,-PAD,-PAD,W+PAD*2,H+PAD*2);
   ctx.drawImage(resC,0,0,W,H);
+  ctx.drawImage(restC,0,0,W,H);
   /* stuck paper */
-  const g=stuckG;g.clearRect(0,0,W,H);g.drawImage(artC,0,0,W,H);
-  if(L.peels.length){g.globalCompositeOperation='destination-out';for(const p of L.peels){halfPlane(g,p);g.fill()}g.globalCompositeOperation='source-over';
-    scraps(g,t=>{g.drawImage(artC,0,0,W,H);g.strokeStyle='#fffdf6';g.lineWidth=4;g.stroke(poly(tearPoly(t)))})}
-  if(L.state==='end'){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,stuckC.width,stuckC.height);g.setTransform(K,0,0,K,0,0);scraps(g,()=>g.drawImage(artC,0,0,W,H))}
-  ctx.drawImage(stuckC,0,0,W,H);
-  if(L.peels.length){for(const t of L.tears){ctx.save();ctx.clip(L.path);ctx.strokeStyle='#fffdf6';ctx.lineWidth=2.5;ctx.stroke(poly(tearPoly(t)));ctx.restore()}}
-  /* glare over the stuck label */
-  wrapLight(ctx);
+  const g=stuckG;g.clearRect(0,0,W,H);
+  if(!L.off&&L.state!=='swap'){
+    g.drawImage(artC,0,0,W,H);
+    if(L.peels.length){g.globalCompositeOperation='destination-out';for(const p of L.peels){halfPlane(g,p);g.fill()}g.globalCompositeOperation='source-over';
+      scraps(g,t=>{g.drawImage(artC,0,0,W,H);g.strokeStyle='#fffdf6';g.lineWidth=4;g.stroke(poly(tearPoly(t)))})}
+    ctx.drawImage(stuckC,0,0,W,H);
+    if(L.peels.length){for(const t of L.tears){ctx.save();ctx.clip(L.path);ctx.strokeStyle='#fffdf6';ctx.lineWidth=2.5;ctx.stroke(poly(tearPoly(t)));ctx.restore()}}
+    /* glare over the stuck label */
+    if(!J.scene)wrapLight(ctx);
+  }
   if(L.state==='peel'){
     /* gummy patches shimmer */
     ctx.save();ctx.clip(L.path);
@@ -881,14 +986,15 @@ function draw(now){
     ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=11*dpr;ctx.shadowOffsetX=7*dpr;ctx.shadowOffsetY=10*dpr;
     ctx.drawImage(glC,0,0,W,H);ctx.restore();
   }
-  if(L.state==='peel'&&!L.peels.length)drawGlow(ctx,L.glow,now);
+  if(L.state==='peel'&&!L.peels.length){if(L.bonus)drawGlow(ctx,L.glow,now);else for(const q of J.stickers)if(!q.off&&!blocked(q))drawGlow(ctx,q.glow,now)}
+  if(J.scene==='seal'&&J.opened)drawOpen(ctx);
   ctx.restore();
   if(L.state==='fly')drawReveal(dpr);
   for(const b of bits){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.scale(Math.cos(b.a*2),1);ctx.fillStyle=b.c;ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.fillRect(-b.w/2,-b.w/3,b.w,b.w*.66);ctx.strokeRect(-b.w/2,-b.w/3,b.w,b.w*.66);ctx.restore()}
   jw.drawPops(ctx);
   $('gauge').style.transform=L.show>1&&cfg.shake?`translate(${(Math.random()-.5)*Math.min(8,L.show*4)}px,0)`:'';
   /* gauge */
-  const lo=SMOOTH,sc=v=>Math.min(100,v/1.5*100);
+  const lo=L.lo||SMOOTH,sc=v=>Math.min(100,v/1.5*100);
   $('zone').style.left=sc(lo)+'%';$('zone').style.width=(sc(1)-sc(lo))+'%';$('danger').style.width=(100-sc(1))+'%';
   $('needle').style.left=sc(L.show)+'%';
   drawBank();
@@ -905,7 +1011,7 @@ function drawGlow(g,p,now){
 const goal=()=>Object.entries(SHOP).flatMap(([k,c])=>c.list.filter(o=>o.price&&!save.owned[k+':'+o.id])).sort((a,b)=>a.price-b.price)[0];
 function drawBank(){
   if(L.bonus)return;
-  const run=L.state==='end'?0:Math.round(L.pts),total=save.points+run,g=goal(),max=g?g.price:Math.max(1,total);
+  const run=L.state==='end'?0:Math.round(J.pts),total=save.points+run,g=goal(),max=g?g.price:Math.max(1,total);
   const a=Math.min(100,save.points/max*100),b=Math.min(100,total/max*100);
   $('bankFill').style.width=a+'%';$('bankRun').style.left=a+'%';$('bankRun').style.width=(b-a)+'%';
   const text=`${total.toLocaleString()} pts${run?` (+${run})`:''} · ${!g?'shop complete':total>=g.price?g.name+' ready in Shop':g.name+' at '+g.price}`;
@@ -914,58 +1020,60 @@ function drawBank(){
 
 /* ---------- results ---------- */
 function grade(){
-  const tot=L.cells.length,torn=L.cells.filter(c=>c.torn).length;
-  const whole=Math.floor((1-torn/tot)*100);
-  const res=Math.round(L.cells.reduce((a,c)=>a+c.res,0)/tot*100);
-  const tears=L.tears.length;
+  const whole=Math.floor((1-J.torn/J.tot)*100),res=Math.round(J.res/J.tot*100),tears=J.tears;
   const score=Math.max(0,Math.round(whole*.55+(100-Math.min(100,res*2))*.45-tears*6-(100-whole)*.6));
   const letter=score>=95?'S':score>=85?'A':score>=70?'B':score>=50?'C':'D';
   return{whole,res,tears,score,letter,keep:whole>=85&&tears<=2&&res<=35};
 }
-function thumb(i,v,shiny,tears,size,style){
-  const it=ITEMS[i],c=document.createElement('canvas'),px=size*2;c.width=c.height=px;c.style.width=c.style.height=size+'px';
-  const g=c.getContext('2d');g.translate(px/2,px/2);g.scale(px/275,px/275);drawArt(g,it,v,shiny,style);
-  g.globalCompositeOperation='destination-out';for(const t of tears)g.fill(poly(t));return c;
+function thumb(paint,holes,size,box=275){
+  const c=document.createElement('canvas'),px=size*2;c.width=c.height=px;c.style.width=c.style.height=size+'px';
+  const g=c.getContext('2d');g.translate(px/2,px/2);g.scale(px/box,px/box);paint(g);
+  g.globalCompositeOperation='destination-out';for(const t of holes)g.fill(poly(t));return c;
 }
 function show(html){$('card').innerHTML=html;$('ov').classList.add('on');$('card').scrollTop=0}
 const hide=()=>$('ov').classList.remove('on');
 const on=(id,f)=>$(id).addEventListener('click',()=>{audio();f()});
 function finish(){
-  const g=grade(),{it,v,i,shiny}=L;
-  save.done[it.id]=Math.max(g.score,save.done[it.id]||0);
-  const key=it.id+v,tears=L.tears.map(t=>tearPoly(t).map(p=>[Math.round(p[0]-L.cx),Math.round(p[1]-L.cy)]));
-  const old=save.album[key];
-  const better=g.keep&&(!old||g.score>old.score||(shiny&&!old.shiny));
-  if(better)save.album[key]={score:g.score,letter:g.letter,shiny,tears,style:L.style};
-  const earned=Math.round(L.pts);L.pts=0;save.points+=earned;
+  const g=grade(),{it,scene}=J,n=J.n;
+  save.done[J.id]=Math.max(g.score,save.done[J.id]||0);
+  let better=false,shiny=false;
+  if(scene){for(const q of J.stickers)if(q.keep){better=better||!save.album['f:'+q.id];save.album['f:'+q.id]={tears:q.holes}}}
+  else{const q=J.stickers[0],key=it.id+q.v,old=save.album[key];shiny=q.shiny;
+    better=g.keep&&(!old||g.score>old.score||(shiny&&!old.shiny));
+    if(better)save.album[key]={score:g.score,letter:g.letter,shiny,tears:q.holes,style:q.style}}
+  const earned=Math.round(J.pts);J.pts=0;save.points+=earned;
   if(++save.peels%BONUS_EVERY===0)save.bonusDue=true;
   store();
-  const last=i===ITEMS.length-1;
-  show(`<h2>${g.keep?(shiny?'Shiny label saved!':'Label saved!'):'Too damaged to keep'}</h2><div class="grade slam">${g.letter}</div><div id="pic"></div>
+  const last=n===JOBS.length-1,nextKey=last?null:jobId(n+1);
+  const head=scene?(g.keep?'Clean getaway!':'A bit rough'):g.keep?(shiny?'Shiny label saved!':'Label saved!'):'Too damaged to keep';
+  show(`<h2>${head}</h2><div class="grade slam">${g.letter}</div><div id="pic" style="display:flex;flex-wrap:wrap;justify-content:center"></div>
   <div class="stats"><span>Came off in one piece</span><b>${g.whole}%</b><span>Sticky residue left</span><b>${g.res}%</b><span>Tears</span><b>${g.tears}</b><span>Points earned</span><b id="score">0</b></div>
-  <p class="small">${g.keep?(better?'Added to your album.':'Your album copy is still better.'):'To keep a label: 85% in one piece, 2 tears or fewer, 35% residue or less.'}</p>
-  <div class="btns">${save.bonusDue?'<button id="next" class="go">Bonus round!</button>':`<button id="again">Peel again</button><button id="next">${last?'All items':'Next item'}</button>`}</div>`);
-  $('pic').appendChild(thumb(i,v,shiny,tears,150,L.style));
+  <p class="small">${scene?(better?'New finds added to your album.':J.stickers.some(q=>q.keep)?'Already in your album.':'Too damaged for the album.'):g.keep?(better?'Added to your album.':'Your album copy is still better.'):'To keep a label: 85% in one piece, 2 tears or fewer, 35% residue or less.'}</p>
+  ${last?'':`<p class="small">Up next: <b>???</b><br><i>${HINTS[nextKey]}</i></p>`}
+  <div class="btns">${save.bonusDue?'<button id="next" class="go">Bonus round!</button>':`<button id="again">Peel again</button><button id="next">${last?'All jobs':'Find out'}</button>`}</div>`);
+  for(const q of J.stickers)$('pic').appendChild(thumb(q.paint,q.holes,J.stickers.length>1?76:150,q.box));
   const el=$('score'),t0=performance.now();let shown=-1;
   (function up(now){const q=Math.max(0,Math.min(1,(now-t0-300)/800)),val=Math.round(earned*q);
     if(val!==shown){if(val>shown+0&&(val%7===0||q===1)&&val)blip(q*12);shown=val;el.textContent=val;el.style.scale=q<1?1+q*.35:1}
     if(q<1&&el.isConnected)requestAnimationFrame(up);else el.classList.add('punch')})(t0);
-  if($('again'))on('again',()=>{hide();go(i)});on('next',()=>{if(save.bonusDue){hide();startBonus(last?i:i+1)}else if(last)items();else{hide();go(i+1)}});
+  if($('again'))on('again',()=>{hide();go(n)});on('next',()=>{if(save.bonusDue){hide();startBonus(last?n:n+1)}else if(last)items();else{hide();go(n+1)}});
 }
-const unlocked=i=>i===0||ITEMS[i-1].id in save.done;
+const unlocked=n=>n===0||JOBS.some((_,k)=>k>=n-1&&done(k));
 function items(){
-  show('<h2>Items</h2><div class="list">'+ITEMS.map((it,i)=>`<button data-i="${i}" ${unlocked(i)?'':'disabled'}><span>${unlocked(i)?it.name:'Locked'} · ${it.shape}</span><span>${it.id in save.done?'best '+save.done[it.id]:'★'.repeat(it.diff)}</span></button>`).join('')+'</div><div class="btns"><button id="bMotion">Motion '+(save.motion?'on':'off')+'</button><button id="close">Close</button></div>');
+  show('<h2>Jobs</h2><div class="list">'+JOBS.map((key,n)=>`<button data-i="${n}" ${unlocked(n)?'':'disabled'}><span>${unlocked(n)?jobName(n):'??? · '+HINTS[jobId(n)]}</span><span>${done(n)?'best '+save.done[jobId(n)]:''}</span></button>`).join('')+'</div><div class="btns"><button id="bMotion">Motion '+(save.motion?'on':'off')+'</button><button id="close">Close</button></div>');
   $('card').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{hide();go(+b.dataset.i)});
-  on('close',()=>{L.state==='end'?(hide(),go(L.i)):hide()});
+  on('close',()=>{L.state==='end'?(hide(),go(J.n)):hide()});
   on('bMotion',()=>{save.motion=!save.motion;store();setMotion(save.motion);$('bMotion').textContent='Motion '+(save.motion?'on':'off')});
 }
 function album(){
-  const n=Object.keys(save.album).length;
-  show(`<h2>Album · ${n}/${ITEMS.length*3}</h2><div class="grid"></div><div class="btns"><button id="close">Close</button></div>`);
-  const grid=$('card').querySelector('.grid');let deal=0;
-  ITEMS.forEach((it,i)=>it.d.forEach((d,v)=>{const e=save.album[it.id+v],c=document.createElement('div');c.className='cell'+(e?' got':'');
-    if(e){c.appendChild(thumb(i,v,e.shiny,e.tears,84,e.style));c.append(`${e.letter}${e.shiny?' ✦ shiny':''}`)}else c.textContent=`? ${it.name}`;c.style.animationDelay=deal++*.035+'s';grid.appendChild(c)}));
-  on('close',()=>{L.state==='end'?(hide(),go(L.i)):hide()});
+  const finds=Object.values(SCENES).flatMap(c=>c.stickers),n=Object.keys(save.album).length;
+  show(`<h2>Album · ${n}/${ITEMS.length*3+finds.length}</h2><h3 class="small">Labels</h3><div class="grid" id="gl"></div><h3 class="small">Finds</h3><div class="grid" id="gf"></div><div class="btns"><button id="close">Close</button></div>`);
+  let deal=0;
+  const cell=(grid,e,paint,caption,name,box)=>{const c=document.createElement('div');c.className='cell'+(e?' got':'');
+    if(e){c.appendChild(thumb(paint,e.tears,84,box));c.append(caption)}else c.textContent=name;c.style.animationDelay=deal++*.03+'s';$(grid).appendChild(c)};
+  ITEMS.forEach(it=>it.d.forEach((d,v)=>{const e=save.album[it.id+v];cell('gl',e,e&&(g=>drawArt(g,it,v,e.shiny,e.style)),e&&`${e.letter}${e.shiny?' ✦ shiny':''}`,`? ${it.name}`)}));
+  finds.forEach(q=>cell('gf',save.album['f:'+q.id],q.paint,q.title,'???',q.box||195));
+  on('close',()=>{L.state==='end'?(hide(),go(J.n)):hide()});
 }
 function help(){
   const card=$('card').innerHTML,was=$('ov').classList.contains('on');
@@ -997,17 +1105,15 @@ function shop(){
     const {k,id}=b.dataset,o=SHOP[k].list.find(x=>x.id===id),key=k+':'+id;
     if(o.price&&!save.owned[key]){if(save.points<o.price)return;save.points-=o.price;save.owned[key]=1}
     save.use[k]=id;store();audio();blip(9);dress();shop()});
-  on('close',()=>{L.state==='end'?(hide(),go(L.i)):hide()});
+  on('close',()=>{L.state==='end'?(hide(),go(J.n)):hide()});
 }
 /* show a new purchase straight away */
 function dress(){
   drawBench();
   if(L.bonus)return;
-  drawBody(bodyC.getContext('2d'),L.it);
-  if(!L.peels.length){L.style=save.use.label;repaint()}
+  drawBody(bodyC.getContext('2d'),J.it);
+  if(!L.peels.length&&!L.off){if(!J.scene)L.style=save.use.label;pick(L)}
 }
-function repaint(){texKey='';artG.clearRect(0,0,W,H);artG.save();artG.translate(L.cx,L.cy);drawArt(artG,L.it,L.v,L.shiny,L.style);artG.restore();L.id=++levelId}
-
 /* ---------- bonus round: rip stickers off a car window against the clock ---------- */
 const BONUS_TIME=20,BONUS_EACH=40,BONUS_ALL=200;
 let B=null;
@@ -1032,7 +1138,8 @@ function sticker(){
   for(let y=cy-150;y<cy+150;y+=4)for(let x=cx-150;x<cx+150;x+=4)if(t.isPointInPath(path,x,y))cells.push({x,y,done:false,torn:false,res:0});
   const keys=new Set(cells.map(c=>c.x+','+c.y));
   const edge=cells.filter(c=>[[4,0],[-4,0],[0,4],[0,-4]].some(([a,b])=>!keys.has((c.x+a)+','+(c.y+b))));
-  L={bonus:true,i:B.next,it:{id:'car',body:'car'},path,id:++levelId,cx,cy,cells,edge,stress:[],spots:[],peels:[],cur:null,ratio:0,show:0,strain:0,tear:null,tears:[],state:'peel',fly:0,limit:600,pts:0,flash:0,worth:0,cheer:0,combo:0,gum:new Set()};
+  restG.clearRect(0,0,W,H);J={n:B.next,scene:null,stickers:[],pts:0};
+  L={bonus:true,off:false,it:{id:'car',body:'car'},path,id:++levelId,cx,cy,cells,edge,stress:[],spots:[],peels:[],cur:null,ratio:0,show:0,strain:0,tear:null,tears:[],state:'peel',fly:0,limit:600,flash:0,worth:0,cheer:0,combo:0,gum:new Set()};
   L.glow=corner(L);down=null;
 }
 function startBonus(next){
@@ -1063,6 +1170,59 @@ function endBonus(){
   B.over=true;L.state='end';down=null;save.points+=total;save.bonusDue=false;store();
   intro(`<h2>${all?'Window cleared!':'Time!'}</h2><div class="grade slam wide">+${total}</div><div class="stats"><span>Stickers ripped</span><b>${n}/${DECALS.length}</b><span>Clear-out bonus</span><b>${all?'+'+BONUS_ALL:'none'}</b></div>`,'back','Back to the bench',()=>{hide();start(next)});
 }
+/* ---------- the other places things get stuck ---------- */
+const KRAFT={top:[[60,110],[340,110],[372,300],[28,300]]};
+function drawParcel(g){
+  const top=poly(KRAFT.top),front=rr(28,300,344,142,4);
+  cast(g,poly([[60,110],[340,110],[372,300],[372,442],[28,442],[28,300]]),'#a9693f',30,12,18);
+  g.fillStyle=lin(g,0,110,0,300,[[0,'#d39562'],[1,'#c4844f']]);g.fill(top);g.fillStyle=lin(g,0,300,0,442,[[0,'#a96b3d'],[1,'#85502c']]);g.fill(front);
+  speckle(g,top,28,110,344,190,1600,'#5a321833',1.2);speckle(g,front,28,300,344,142,1100,'#3a1f0e44',1.2);
+  g.strokeStyle='#f3c99a';g.lineWidth=2;g.beginPath();g.moveTo(28,300);g.lineTo(372,300);g.stroke();
+  g.strokeStyle='#5a3218aa';g.beginPath();g.moveTo(28,334);g.lineTo(372,334);g.stroke();
+  words(g,'FRAGILE',84,388,24,100,'#4a1f12aa');words(g,'THIS WAY UP ↑',318,388,13,96,'#4a1f12aa',"'Oswald',sans-serif");
+  words(g,'HANDLE',96,180,26,80,'#4a1f1299');words(g,'WITH LOVE',96,208,18,90,'#4a1f1299');
+}
+/* the lid lifts from the back to show what was inside */
+function openBox(){
+  J.tip=25+5*(Math.random()*11|0);J.pts+=J.tip;J.opened=.001;L.state='open';
+  say('OPEN!',200,70,48,{kick:8,life:2});confetti(200,230,50);[0,5,9,12].forEach((q,i)=>setTimeout(()=>blip(q+4),i*80));
+}
+function drawOpen(g){
+  const u=ease(J.opened/.7),top=poly(KRAFT.top);
+  g.save();g.globalAlpha=Math.min(1,u*3);g.fillStyle='#4a2a16';g.fill(top);
+  g.fillStyle='#f1e6d2';g.fill(poly([[72,140],[150,126],[210,150],[292,128],[345,160],[352,286],[48,286]]));
+  for(const [x,y] of[[140,232],[176,214],[214,240],[250,218],[194,258]]){g.fillStyle='#a87a10';g.beginPath();g.ellipse(x+2,y+4,25,16,0,0,TAU);g.fill();g.fillStyle='#ffd23a';g.beginPath();g.ellipse(x,y,25,16,0,0,TAU);g.fill();words(g,'★',x,y+1,16,20,'#a87a10')}
+  words(g,`+${J.tip} TIP`,200,176,32,200,'#6a3a12');
+  const lift=110-140*u;g.fillStyle='#d9a06c';g.fill(poly([[60,110],[340,110],[340+32*(1-u),lift+190*(1-u)],[60-32*(1-u),lift+190*(1-u)]]));
+  g.strokeStyle='#8a5530';g.lineWidth=3;g.beginPath();g.moveTo(60,110);g.lineTo(340,110);g.stroke();g.restore();
+}
+function drawMirror(g){
+  const glass=new Path2D('M42 484V196C42 100 112 44 200 44S358 100 358 196V484Z');
+  cast(g,glass,'#b9954a',26,10,14);
+  g.save();g.clip(glass);g.fillStyle=lin(g,40,44,360,484,[[0,'#eef6f7'],[.45,'#a9c3ca'],[1,'#5f7d88']]);g.fillRect(0,0,W,H);
+  g.fillStyle='#ffffff44';g.fill(poly([[20,330],[240,30],[300,30],[20,420]]));g.fill(poly([[150,500],[380,190],[380,235],[185,500]]));
+  /* a note someone left in lipstick, hidden until the sticker comes off */
+  g.save();g.translate(200,268);g.rotate(-.08);words(g,'hey, good looking',0,-8,30,200,'#c2163f',"'Limelight',cursive");words(g,'♥',0,36,40,60,'#c2163f');g.restore();g.restore();
+  g.lineWidth=16;g.strokeStyle=lin(g,42,44,358,484,[[0,'#f8e3a0'],[.5,'#a9802f'],[1,'#f0d488']]);g.stroke(glass);g.lineWidth=2;g.strokeStyle='#5c4214';g.stroke(glass);
+}
+function drawDresser(g){
+  cast(g,rr(26,92,348,392,8),'#6b3f20',30,12,18);cast(g,rr(14,74,372,28,6),'#8a5630',12,4,8);
+  g.fillStyle='#4d2b14';g.fillRect(44,484,30,28);g.fillRect(326,484,30,28);
+  for(let k=0;k<3;k++){const y=112+k*124,d=rr(40,y,320,112,6);
+    g.fillStyle=lin(g,0,y,0,y+112,[[0,'#a46a3c'],[1,'#82502a']]);g.fill(d);
+    g.save();g.clip(d);g.strokeStyle='#5a341a66';g.lineWidth=1.2;for(let i=0;i<16;i++){const yy=y+sr()*112;g.beginPath();g.moveTo(40,yy);g.bezierCurveTo(140,yy+sr()*14-7,250,yy+sr()*14-7,360,yy+sr()*8-4);g.stroke()}g.restore();
+    g.strokeStyle='#3d220f';g.lineWidth=3;g.stroke(d);g.strokeStyle='#ffffff30';g.lineWidth=1;g.stroke(rr(43,y+3,314,106,4));
+    for(const x of[62,338]){g.fillStyle='#d9b35a';g.beginPath();g.arc(x,y+56,9,0,TAU);g.fill();g.fillStyle='#fff6';g.beginPath();g.arc(x-3,y+53,3,0,TAU);g.fill()}}
+  /* scratched into the wood under a sticker */
+  words(g,'DON’T TELL MOM',136,362,17,130,'#2a1406',"'Oswald',sans-serif");
+}
+function drawRoom(g,w,h,dpr,kind,floor){
+  if(kind==='mirror'){const t=54;for(let y=0;y<h;y+=t)for(let x=0;x<w;x+=t){g.fillStyle=['#8fc7c0','#86bfb8','#97cec6'][(x/t*7+y/t*3)%3|0];g.fillRect(x,y,t,t);g.strokeStyle='#eaf4ee';g.lineWidth=3;g.strokeRect(x,y,t,t);g.fillStyle='#ffffff30';g.fillRect(x+6,y+6,t-22,5)}}
+  else{g.fillStyle='#40527a';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=38){g.fillStyle='#4a5e8a';g.fillRect(x,0,18,h);g.fillStyle='#d9c48a';for(let y=20;y<h;y+=62){g.beginPath();g.arc(x+28,y+(x/38%2)*31,3,0,TAU);g.fill()}}
+    g.fillStyle='#7a4f2c';g.fillRect(0,floor-70,w,h);g.fillStyle='#d9b98a';g.fillRect(0,floor-76,w,6)}
+  const lamp=g.createRadialGradient(w*.3,h*.3,20,w*.5,h*.5,Math.max(w,h)*.8);lamp.addColorStop(0,'rgba(255,240,200,.22)');lamp.addColorStop(1,'rgba(10,5,2,.55)');g.fillStyle=lamp;g.fillRect(0,0,w,h);
+}
+
 /* the car window that fills the stage */
 function drawWindow(g){
   const win=poly([[34,96],[92,62],[352,62],[388,96],[396,448],[10,448]]);
@@ -1080,7 +1240,7 @@ function drawStreet(g,w,h,dpr,st){
   cast(g,car,'#c81e2c',30,0,-6,dpr);g.fillStyle=lin(g,0,y-60,0,h,[[0,'#ff6a5c'],[.25,'#d6202f'],[1,'#5c0712']]);g.fill(car);
   g.strokeStyle='#ffffff55';g.lineWidth=3;g.beginPath();g.moveTo(0,y+st.height*.36);g.lineTo(w,y+st.height*.3);g.stroke();
 }
-on('bRestart',()=>{hide();go(L.i)});
+on('bRestart',()=>{hide();go(J.n)});
 on('bItems',items);on('bAlbum',album);on('bShop',shop);on('bHelp',help);
 on('bSound',()=>{muted=!muted;$('bSound').textContent=muted?'Sound off':'Sound on'});
 
@@ -1094,9 +1254,9 @@ function motion(dt){
 function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;motion(dt);if($('ov').classList.contains('on'))crackle=0;else step(dt);
   if(gain)gain.gain.setTargetAtTime(muted?0:crackle,ac.currentTime,.03);draw(now);requestAnimationFrame(loop)}
 setMotion(save.motion);drawBench();
-let first=ITEMS.findIndex(it=>!(it.id in save.done));first=first<0?0:first;start(first);
+let first=JOBS.findIndex((_,n)=>!done(n));first=first<0?0:first;start(first);
 intro('<h2>Clean Peel</h2>','begin','Start peeling',()=>{hide();if(save.bonusDue)startBonus(first)});
-document.fonts&&Promise.all(["700 20px 'Oswald'","20px 'Limelight'","700 20px 'Josefin Sans'"].map(f=>document.fonts.load(f))).then(()=>{drawBench();if(L){drawBody(bodyC.getContext('2d'),L.it)}if(L&&!L.bonus&&!L.peels.length)repaint()});
+document.fonts&&Promise.all(["700 20px 'Oswald'","20px 'Limelight'","700 20px 'Josefin Sans'"].map(f=>document.fonts.load(f))).then(()=>{drawBench();if(L){drawBody(bodyC.getContext('2d'),L.it)}if(L&&!L.bonus&&!L.peels.length&&!L.off)pick(L)});
 requestAnimationFrame(loop);
 /* ---------- update check ----------
    version.json is deployed next to index.html. If it reports a newer build
@@ -1121,7 +1281,7 @@ setInterval(checkUpdate,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 addEventListener('online',checkUpdate);
 
-window.__peel={get L(){return L},get B(){return B},get save(){return save},start,startBonus,grade};
+window.__peel={get J(){return J},get L(){return L},get B(){return B},get save(){return save},start,startBonus,grade};
 </script>
 </body>
 </html>
