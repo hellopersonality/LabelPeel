@@ -8,6 +8,10 @@ Everything is in `index.html`, with no build step. Fonts load from Google Fonts.
 
 Served by GitHub Pages from the root of `main`: https://hellopersonality.github.io/LabelPeel/
 
+## Releasing
+
+Run `node bump-version.js` before committing. It stamps a new build number into `index.html` and `version.json`. Open copies of the game compare their own build to the deployed `version.json` and show a "Tap to reload" button when a newer one is live. If you commit without bumping, players are not notified.
+
 ## Run locally
 
     python3 -m http.server

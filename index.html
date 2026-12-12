@@ -65,6 +65,11 @@ header button{padding:8px 9px}
 .shop .grid button.used{background:linear-gradient(#8fbf6e,#5d8f48);color:#fff;text-shadow:0 1px 1px #000a}
 .sw{width:100%;height:22px;border-radius:4px;box-shadow:inset 0 0 0 1px #0006}
 .go{font-size:24px;padding:18px 34px}
+#upd{position:fixed;z-index:21;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);width:max-content;max-width:calc(100% - 28px);display:flex;align-items:center;gap:16px;padding:10px 18px;text-align:left;font-size:17px}
+#upd:active:not(:disabled){translate:-50% 3px}
+#upd[hidden]{display:none}
+#upd small{display:block;font-size:11px;font-weight:500;opacity:.75}
+#upd i{font-style:normal;font-size:24px;line-height:1}
 .ov{position:fixed;inset:0;background:#140c06b8;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
 .ov.on{display:flex}
 .card{width:100%;max-width:420px;max-height:100%;overflow:auto;padding:18px;border-radius:8px;font-family:'Oswald','Arial Narrow',system-ui,sans-serif;
@@ -120,6 +125,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 <button id="bShop">Shop</button><button id="bSound">Sound on</button><button id="bRestart">Restart</button>
 </footer>
 </div>
+<button id="upd" hidden><span><small>Update ready</small>Tap to reload</span><i>&#8635;</i></button>
 <div class="ov" id="ov"><div class="card" id="card"></div></div>
 <script>
 // juice.js — CloverPit-style juicy icons & text. No dependencies. Canvas 2D + DOM.
@@ -280,6 +286,8 @@ const juiceDom = {
 };
 </script>
 <script>
+// Stamped by `node bump-version.js` (which also writes version.json). Do not edit by hand.
+const VERSION = '20261212171407';
 const K=2,VIEW=.9;
 const W=400,H=520,TAU=Math.PI*2;
 const $=id=>document.getElementById(id);
@@ -969,7 +977,7 @@ function help(){
   <p><b>Hear a rip?</b> Slow down at once to keep it small.</p>
   <p><b>Spend points</b> in the Shop on workspaces, bottles and label editions.</p>
   <p><b>Every ${BONUS_EVERY} labels</b> there is a lightning round. Speed is good there.</p></div>
-  <div class="btns"><button id="got">Got it</button></div>`);
+  <div class="btns"><button id="got">Got it</button></div><p class="small" style="opacity:.6">Build ${VERSION.slice(4,8)}.${VERSION.slice(8,12)}</p>`);
   /* put back whatever was showing underneath */
   on('got',()=>{if(!was){hide();return}$('card').innerHTML=card;rewire()});
 }
@@ -1090,6 +1098,29 @@ let first=ITEMS.findIndex(it=>!(it.id in save.done));first=first<0?0:first;start
 intro('<h2>Clean Peel</h2>','begin','Start peeling',()=>{hide();if(save.bonusDue)startBonus(first)});
 document.fonts&&Promise.all(["700 20px 'Oswald'","20px 'Limelight'","700 20px 'Josefin Sans'"].map(f=>document.fonts.load(f))).then(()=>{drawBench();if(L){drawBody(bodyC.getContext('2d'),L.it)}if(L&&!L.bonus&&!L.peels.length)repaint()});
 requestAnimationFrame(loop);
+/* ---------- update check ----------
+   version.json is deployed next to index.html. If it reports a newer build
+   than the one running, show a button; tapping it reloads with a cache-busting URL. */
+let updateShown=false;
+async function checkUpdate(){
+  if(updateShown||document.hidden)return;
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const j=await r.json();
+    if(j&&/^\d{14}$/.test(String(j.version))&&Number(j.version)>Number(VERSION))showUpdate(String(j.version));
+  }catch(e){ /* offline, file://, or blocked: ignore */ }
+}
+function showUpdate(v){
+  updateShown=true;
+  const b=$('upd');b.hidden=false;
+  b.onclick=()=>location.replace(location.pathname+'?v='+v+location.hash);
+}
+setTimeout(checkUpdate,3000);
+setInterval(checkUpdate,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+addEventListener('online',checkUpdate);
+
 window.__peel={get L(){return L},get B(){return B},get save(){return save},start,startBonus,grade};
 </script>
 </body>
