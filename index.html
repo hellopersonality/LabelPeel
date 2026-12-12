@@ -27,15 +27,23 @@ button:active:not(:disabled){translate:0 3px;box-shadow:inset 0 2px 4px #0006,0 
 button:disabled{cursor:default;filter:saturate(.25) brightness(.82)}
 .row{display:flex;gap:8px}
 #gauge{margin:10px 12px 0;padding:6px 7px 3px;border-radius:8px;background:linear-gradient(#4a4e52,#24272a);box-shadow:inset 0 1px 0 #fff4,0 6px 12px #0008}
-#track{position:relative;height:15px;border-radius:8px;overflow:hidden;background:#ddd6c2;box-shadow:inset 0 2px 4px #000a}
+#track{position:relative;height:22px;border-radius:8px;overflow:hidden;background:#ddd6c2;box-shadow:inset 0 2px 4px #000a}
 #track::after{content:'';position:absolute;inset:0;background:linear-gradient(#fff9,#fff0 45%,#0003);pointer-events:none}
 #zone{position:absolute;top:0;bottom:0;background:#5f9e56}
 #danger{position:absolute;top:0;bottom:0;right:0;background:#b8432f}
-#needle{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;left:0;background:linear-gradient(90deg,#777,#fff,#555);box-shadow:0 0 4px #000;z-index:1}
+#needle{position:absolute;top:0;bottom:0;width:9px;margin-left:-4px;left:0;background:linear-gradient(90deg,#777,#fff,#555);box-shadow:0 0 4px #000;z-index:1}
 #labels{display:flex;justify-content:space-between;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#e9e2cf;padding:2px 3px 0}
 #stage{flex:1;min-height:0;position:relative}
 canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#msg{position:absolute;left:50%;bottom:4px;translate:-50% 0;rotate:-1deg;width:max-content;max-width:90%;text-align:center;font-size:14px;pointer-events:none;
+#pad{position:absolute;left:12px;right:12px;bottom:6px;height:66px;border-radius:18px;border:2px dashed #fff9;background:#0003;pointer-events:none;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
+#pad::before,#pad::after{content:'‹ ‹ ‹';font-size:28px;font-weight:700;color:#fffc;letter-spacing:.1em}
+#pad::after{content:'› › ›'}
+#pad i{font-style:normal;font-size:30px;margin:0 18px;animation:slide 1.8s ease-in-out infinite}
+@keyframes slide{0%,100%{translate:-16px 0}50%{translate:16px 0}}
+#pad.held{opacity:.35}
+#pad.held i{animation:none}
+#pad.off{opacity:0}
+#msg{position:absolute;left:50%;bottom:20px;translate:-50% 0;rotate:-1deg;width:max-content;max-width:90%;text-align:center;font-size:14px;pointer-events:none;
  background:linear-gradient(#efe2ad,#e2d192);box-shadow:0 4px 8px #0007;padding:4px 16px}
 #msg:empty{display:none}
 footer{display:flex;gap:8px;margin:0 8px;padding:9px 9px calc(10px + env(safe-area-inset-bottom));border-radius:12px 12px 0 0;
@@ -45,11 +53,13 @@ footer button{flex:1;min-width:0;height:54px;padding:3px 4px;display:flex;flex-d
 footer button:active:not(:disabled){translate:0 1px;box-shadow:inset 0 5px 10px #000c}
 footer button:disabled{filter:none;color:#cbb792}
 footer button:disabled svg{opacity:.4}
-#bank{position:relative;height:17px;margin:3px 0 2px;border-radius:5px;overflow:hidden;background:#111416;box-shadow:inset 0 2px 4px #000c}
+#bank{position:relative;height:38px;margin:5px 0 3px;border-radius:9px;overflow:hidden;background:#111416;box-shadow:inset 0 3px 6px #000c,0 0 0 2px #e2b85a}
 #bankFill,#bankRun{position:absolute;top:0;bottom:0;left:0;width:0}
-#bankFill{background:linear-gradient(#e2b85a,#9a7428)}
-#bankRun{background:linear-gradient(#a6e58f,#4f9a43)}
-#bankText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
+#bankFill{background:linear-gradient(#ffd86a,#b98a22)}
+#bankRun{background:linear-gradient(#b9ff8f,#3fae34);box-shadow:0 0 12px #9dff7a}
+#bankText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'Anton',Impact,sans-serif;font-size:24px;letter-spacing:.04em;color:#fff;text-shadow:0 2px 0 #000,0 0 5px #000;white-space:nowrap}
+#bankText b{font-weight:400;font-size:28px;color:#d6ffb8}
+#bankText small{font-size:15px;opacity:.85}
 #track.earning{box-shadow:inset 0 2px 4px #000a,0 0 10px 2px #9dff7acc}
 #timer{display:none}
 #gauge.bonus #track,#gauge.bonus #labels,#gauge.bonus #bank{display:none}
@@ -65,7 +75,7 @@ header button{padding:8px 9px}
 .shop .grid button.used{background:linear-gradient(#8fbf6e,#5d8f48);color:#fff;text-shadow:0 1px 1px #000a}
 .sw{width:100%;height:22px;border-radius:4px;box-shadow:inset 0 0 0 1px #0006}
 .go{font-size:24px;padding:18px 28px}
-#labels span{font-size:12px;line-height:14px}
+#labels span{font-size:15px;line-height:17px}
 #pic{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
 #pic.lost{filter:grayscale(1) brightness(.8);opacity:.6}
 .tally{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin:10px 0;font-size:17px}
@@ -133,9 +143,9 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 <div id="labels"><span aria-label="creeping">🐢</span><span aria-label="smooth">✨</span><span aria-label="rip">💥</span></div>
 <div id="bank"><div id="bankFill"></div><div id="bankRun"></div><div id="bankText"></div></div>
 <div id="timer"><div id="timeFill"></div><div id="timeText"></div></div></div>
-<div id="stage"><canvas id="c" aria-label="Item with a label to peel"></canvas><div id="msg"></div></div>
+<div id="stage"><canvas id="c" aria-label="Item with a label to peel"></canvas><div id="msg"></div><div id="pad" aria-label="Thumb pad: drag here to peel without covering the sticker"><i>👆</i></div></div>
 <footer>
-<button id="bShop">Shop</button><button id="bSound">Sound on</button><button id="bRestart">Restart</button>
+<button id="bShop">Shop</button><button id="bSound">Sound on</button><button id="bFlip" aria-label="Swap start side">⇆ Flip</button><button id="bRestart">Restart</button>
 </footer>
 </div>
 <button id="upd" hidden><span><small>Update ready</small>Tap to reload</span><i>&#8635;</i></button>
@@ -300,8 +310,10 @@ const juiceDom = {
 </script>
 <script>
 // Stamped by `node bump-version.js` (which also writes version.json). Do not edit by hand.
-const VERSION = '20261212175533';
-const K=2,VIEW=.9;
+const VERSION = '20261212231748';
+const K=2,VIEW=.9,PADH=78;
+/* where the 400x520 stage sits: pushed up so a strip below stays free for the thumb */
+function view(r){const k=Math.min(r.width/W*VIEW,(r.height-PADH)/450);return{k,ox:(r.width-W*k)/2,oy:Math.max(0,(r.height-PADH-450*k)/2)-45*k}}
 const W=400,H=520,TAU=Math.PI*2;
 const $=id=>document.getElementById(id);
 
@@ -798,14 +810,15 @@ function after(){
   L.state='end';finish();
 }
 
-/* the bottom-right-most bit of the edge glows: start here */
-const corner=l=>l.edge.reduce((a,c)=>c.x+c.y>a.x+a.y?c:a,l.edge[0]);
+/* the glowing start: bottom-left, so the pull runs left to right and a right thumb stays clear.
+   Flipped (left-handed) it is bottom-right. */
+const corner=l=>{const side=save.flip?1:-1;return l.edge.reduce((a,c)=>side*c.x+c.y>side*a.x+a.y?c:a,l.edge[0])};
 /* everything that leads to a new label goes through here, so a waiting bonus round is never skipped */
 const go=n=>save.bonusDue?startBonus(n):start(n);
 
 /* ---------- input ---------- */
 let down=null;
-function world(e){const r=cv.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H)*VIEW;return{x:(e.clientX-r.left-(r.width-W*k)/2)/k,y:(e.clientY-r.top-(r.height-H*k)/2)/k,k}}
+function world(e){const r=cv.getBoundingClientRect(),{k,ox,oy}=view(r);return{x:(e.clientX-r.left-ox)/k,y:(e.clientY-r.top-oy)/k,k}}
 /* a peel is a fold line: paper with x·n < s has lifted, and each peel keeps its own flap */
 const MAX_PEELS=6;
 const along=(p,x,y)=>x*p.n.x+y*p.n.y;
@@ -828,8 +841,10 @@ cv.addEventListener('pointerdown',e=>{audio();if(L&&L.state==='fly'&&L.fly>1)L.f
   if(!L||L.state!=='peel')return;
   if(!L.bonus&&J.stickers.length>1&&!L.peels.length){
     /* choose which sticker: the one under the finger */
-    const hit=[...J.stickers].reverse().filter(q=>!q.off&&q.cells.some(c=>Math.hypot(c.x-down.x,c.y-down.y)<26));
-    const top=hit.find(q=>!blocked(q));
+    const near=new Map(J.stickers.filter(q=>!q.off).map(q=>[q,Math.min(...q.cells.map(c=>Math.hypot(c.x-down.x,c.y-down.y)))]));
+    const hit=[...near.keys()].filter(q=>near.get(q)<26).sort((a,b)=>near.get(a)-near.get(b));
+    /* a touch on empty space works the lit sticker, so the thumb can stay below */
+    const top=hit.length?hit.find(q=>!blocked(q)):L;
     if(!top){ /* buried: flash the one on top of it */
       if(hit.length){const k=hit[0].over.find(k=>!J.stickers[k].off);J.wiggle={q:J.stickers[k],t:.7};blip(-8)}down=null;return}
     if(top.keeper){ /* a favourite: hands off */
@@ -917,7 +932,7 @@ function step(dt){
     }
     if(L.bruise&&r>1&&(L.hurt=(L.hurt||0)+adv)>9){L.hurt=0;score(-6);const x=L.cx+(Math.random()-.5)*90,y=L.cy+(Math.random()-.5)*90,br=resG.createRadialGradient(x,y,0,x,y,22);br.addColorStop(0,'rgba(80,25,30,.75)');br.addColorStop(1,'rgba(80,25,30,0)');resG.fillStyle=br;resG.fillRect(x-22,y-22,44,44)}
     if(moved>0&&r>=lo&&r<=1&&!L.bonus)$('track').classList.add('earning');
-    if(Math.abs(L.flash)>=25){const v=Math.round(L.flash);say((v>0?'+':'')+v,L.cx+(Math.random()*120-60),L.cy-105,24);L.flash=0}
+    if(Math.abs(L.flash)>=20){const v=Math.round(L.flash);say((v>0?'+':'')+v,L.cx+(Math.random()*120-60),L.cy-105,40);L.flash=0}
     const left=L.cells.filter(c=>!c.done).length,prog=1-left/L.cells.length;
     if(L.bonus){if(prog>=.9)stickerOff()}
     else{
@@ -1076,9 +1091,10 @@ function scraps(g,fn){for(const t of L.tears){g.save();g.clip(L.path);g.clip(pol
 function draw(now){
   const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
   if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
-  const k=Math.min(r.width/W,r.height/H)*VIEW*dpr;
+  const at=view(r),k=at.k*dpr;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.setTransform(k,0,0,k,(cv.width-W*k)/2,(cv.height-H*k)/2);
+  ctx.setTransform(k,0,0,k,at.ox*dpr,at.oy*dpr);
+  $('pad').className=L&&L.state==='peel'?(down?'held':''):'off';
   if(!L)return;
   const shk=jw.shakeOffset(14);ctx.translate(shk.x,shk.y);ctx.save();
   if(cfg.punch){const up=Math.min(1,Math.abs(drop.x)/560),k2=1+up*.5+sq.x*.12;
@@ -1109,7 +1125,7 @@ function draw(now){
     ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=11*dpr;ctx.shadowOffsetX=7*dpr;ctx.shadowOffsetY=10*dpr;
     ctx.globalAlpha*=L.alpha?.8:1;ctx.drawImage(glC,0,0,W,H);ctx.restore();
   }
-  if(L.state==='peel'&&!L.peels.length){if(L.bonus)drawGlow(ctx,L.glow,now);else for(const q of J.stickers)if(!q.off&&!q.keeper&&!blocked(q)){drawGlow(ctx,q.glow,now);drawArrow(ctx,q,now)}}
+  if(L.state==='peel'&&!L.peels.length){if(L.bonus)drawGlow(ctx,L.glow,now);else for(const q of J.stickers)if(!q.off&&!q.keeper&&!blocked(q)){if(q===L){drawGlow(ctx,q.glow,now);drawArrow(ctx,q,now)}else{ctx.save();ctx.globalAlpha=.45;drawGlow(ctx,q.glow,now);ctx.restore()}}}
   if(J.opened)J.sc.reveal(ctx,J.opened);
   if(J.wiggle){const q=J.wiggle.q;ctx.save();ctx.translate(q.cx+Math.sin(J.wiggle.t*45)*7,q.cy);ctx.lineWidth=7;ctx.strokeStyle='#ffe14a';ctx.stroke(q.make());ctx.restore()}
   if(L.warn&&L.state==='peel'){const w=(now/350)%1;ctx.lineWidth=4;ctx.strokeStyle=`rgba(255,110,20,${1-w})`;ctx.beginPath();ctx.arc(L.warn.x,L.warn.y,8+w*26,0,TAU);ctx.stroke()}
@@ -1142,13 +1158,19 @@ function drawArrow(g,q,now){
 }
 /* points so far, plus this label's, on the way to the next thing in the shop */
 const goal=()=>Object.entries(SHOP).flatMap(([k,c])=>c.list.filter(o=>o.price&&!save.owned[k+':'+o.id])).sort((a,b)=>a.price-b.price)[0];
+let bankRan=0;
 function drawBank(){
   if(L.bonus)return;
   const run=L.state==='end'?0:Math.round(J.pts),total=save.points+run,g=goal(),max=g?g.price:Math.max(1,total);
   const a=Math.min(100,save.points/max*100),b=Math.min(100,total/max*100);
   $('bankFill').style.width=a+'%';$('bankRun').style.left=a+'%';$('bankRun').style.width=(b-a)+'%';
-  const text=`● ${total.toLocaleString()}${!g?'':total>=g.price?'  🛒':` / ${g.price.toLocaleString()}`}`;
-  if($('bankText').textContent!==text)$('bankText').textContent=text;
+  const text=[total,run,g&&g.price].join();
+  if($('bankText').dataset.t!==text){
+    $('bankText').dataset.t=text;
+    $('bankText').innerHTML=`<span>● ${total.toLocaleString()}</span>${run?`<b>+${run}</b>`:''}${!g?'':total>=g.price?'<span>🛒</span>':`<small>/ ${g.price.toLocaleString()}</small>`}`;
+    /* the whole bar kicks as points land */
+    if(run>bankRan+4){bankRan=run;if(cfg.punch)$('bank').animate([{scale:'1.04 1.18'},{scale:'1'}],{duration:180,easing:'ease-out'})}else if(run<bankRan)bankRan=run;
+  }
 }
 
 /* ---------- results ---------- */
@@ -1227,6 +1249,7 @@ function help(){
   const card=$('card').innerHTML,was=$('ov').classList.contains('on');
   show(`<h2>How to play</h2>
   <div class="list" style="font-size:15px"><p><b>Start at the glowing corner</b> and drag. Any edge works, and you can lift several sides.</p>
+  <p><b>Use the thumb pad</b> below to keep your work in view. ⇆ Flip swaps the start side.</p>
   <p><b>Touch a flap</b> to carry on with it. Drag on empty space to keep pulling the last one, so your thumb stays out of the way.</p>
   <p><b>Keep the needle in the green</b> to earn points. Creeping earns nothing and leaves glue. Too fast costs points and rips.</p>
   <p><b>Curve your drag</b> to swing the fold around corners and gummy patches.</p>
@@ -1343,7 +1366,7 @@ function drawOpen(g,t){
   g.save();g.globalAlpha=Math.min(1,u*3);g.fillStyle='#4a2a16';g.fill(top);
   g.fillStyle='#f1e6d2';g.fill(poly([[72,140],[150,126],[210,150],[292,128],[345,160],[352,286],[48,286]]));
   for(const [x,y] of[[140,212],[176,194],[214,220],[250,198],[194,238]])coin(g,x,y);
-  const lift=110-140*u;g.fillStyle='#d9a06c';g.fill(poly([[60,110],[340,110],[340+32*(1-u),lift+190*(1-u)],[60-32*(1-u),lift+190*(1-u)]]));
+  const lift=110-95*u;g.fillStyle='#d9a06c';g.fill(poly([[60,110],[340,110],[340+32*(1-u),lift+190*(1-u)],[60-32*(1-u),lift+190*(1-u)]]));
   g.strokeStyle='#8a5530';g.lineWidth=3;g.beginPath();g.moveTo(60,110);g.lineTo(340,110);g.stroke();g.restore();
 }
 function drawMirror(g){
@@ -1394,6 +1417,7 @@ function drawStreet(g,w,h,dpr,st){
   g.strokeStyle='#ffffff55';g.lineWidth=3;g.beginPath();g.moveTo(0,y+st.height*.36);g.lineTo(w,y+st.height*.3);g.stroke();
 }
 on('bRestart',()=>{hide();go(J.n)});
+on('bFlip',()=>{save.flip=!save.flip;store();blip(5);if(!J)return;for(const q of J.stickers)if(!q.keeper)q.glow=corner(q);L.glow=corner(L)});
 on('bItems',items);on('bAlbum',album);on('bShop',shop);on('bHelp',help);
 on('bSound',()=>{muted=!muted;$('bSound').textContent=muted?'Sound off':'Sound on'});
 
@@ -1434,7 +1458,7 @@ setInterval(checkUpdate,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 addEventListener('online',checkUpdate);
 
-window.__peel={get J(){return J},get L(){return L},get B(){return B},get save(){return save},start,startBonus,grade};
+window.__peel={view,get J(){return J},get L(){return L},get B(){return B},get save(){return save},start,startBonus,grade};
 </script>
 </body>
 </html>
